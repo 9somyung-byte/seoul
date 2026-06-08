@@ -5,36 +5,48 @@ import plotly.graph_objects as go
 # 1. 페이지 설정
 st.set_page_config(page_title="서울시 소방 인프라 맞춤 진단", layout="wide")
 
-# 2. 강력한 타이틀 및 UI 스타일 정의 (CSS)
+# 2. UI 스타일 세련되게 다듬기 (CSS)
 st.markdown("""
     <style>
-    /* 히어로 섹션 (제목 영역) */
-    .hero-container {
-        background: linear-gradient(135deg, #FF4B4B 0%, #8B0000 100%);
-        padding: 40px 20px;
-        border-radius: 15px;
-        margin-bottom: 30px;
+    /* 부담스러운 배너를 없애고 세련된 대시보드 헤더로 변경 */
+    .header-box {
+        background-color: #ffffff;
+        padding: 30px 20px;
+        border-radius: 12px;
         text-align: center;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        border-bottom: 5px solid #FF4B4B; /* 하단에만 핵심 포인트 라인 */
+        margin-bottom: 25px;
     }
     .main-title {
-        color: white;
-        font-size: 64px !important; /* 압도적인 크기 */
-        font-weight: 900 !important;
-        margin-bottom: 10px;
-        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-        letter-spacing: -2px;
+        color: #1e293b;
+        font-size: 42px !important; /* 너무 과하지 않으면서 명확한 크기 */
+        font-weight: 800 !important;
+        margin-bottom: 5px;
     }
     .main-subtitle {
-        color: rgba(255, 255, 255, 0.8);
-        font-size: 22px !important;
+        color: #64748b;
+        font-size: 16px !important;
         font-weight: 400;
     }
-    /* 탭 스타일 조정 */
+    
+    /* 자치구 선택창(Selectbox) 레이벨과 폰트 크기 키우기 */
+    div[data-testid="stSelectbox"] label p {
+        font-size: 20px !important;
+        font-weight: bold !important;
+        color: #ff4b4b !important;
+        margin-bottom: 8px;
+    }
+    div[data-testid="stSelectbox"] div[data-baseweb="select"] {
+        font-size: 18px !important;
+        font-weight: 500 !important;
+    }
+    
+    /* 탭 디자인 */
     .stTabs [data-baseweb="tab-list"] { gap: 10px; }
     .stTabs [data-baseweb="tab"] {
-        height: 50px;
-        background-color: #f0f2f6;
+        height: 48px;
+        background-color: #f8fafc;
         border-radius: 8px 8px 0px 0px;
         font-weight: bold;
     }
@@ -63,16 +75,18 @@ seoul_all_data = {
 }
 df_e = pd.DataFrame(seoul_all_data)
 
-# --- 상단 히어로 배너 (제목 영역) ---
+# --- 깔끔하고 세련된 헤더 영역 ---
 st.markdown("""
-    <div class="hero-container">
+    <div class="header-box">
         <p class="main-title">🚒 서울시 소방 인프라 맞춤 진단 시스템</p>
-        <p class="main-subtitle">Smart Safety Seoul | 25개 자치구 전수 데이터 기반 실시간 분석</p>
+        <p class="main-subtitle">25개 자치구 전수 데이터 기반 실시간 분석 대시보드</p>
     </div>
     """, unsafe_allow_html=True)
 
-# 자치구 선택 영역
-selected_district = st.selectbox("🎯 진단할 자치구를 선택하세요", df_e['자치구'].sort_values())
+# --- 큼직하게 강조된 자치구 선택창 ---
+selected_district = st.selectbox("📢 진단할 자치구를 선택해 주세요", df_e['자치구'].sort_values())
+
+st.markdown("<br>", unsafe_allow_html=True)
 
 # 데이터 계산
 dist_data = df_e[df_e['자치구'] == selected_district].iloc[0]
@@ -98,7 +112,11 @@ with tab1:
             
         c1, c2 = st.columns(2)
         c1.metric("도시지역 면적", f"{area:,} m²")
-        c2.metric("설치 개수", f"{count} 개", delta=f"{count - 53} (평균대비)")
+        
+        # 서울시 평균(53개) 기준 마이너스 기호 처리 수정
+        diff = count - 53
+        delta_label = f"평균대비 {'+' if diff >= 0 else ''}{diff}"
+        c2.metric("설치 개수", f"{count} 개", delta=delta_label)
 
     with col2:
         st.subheader("📊 인프라 충족도 게이지")
@@ -122,7 +140,7 @@ with tab1:
 with tab2:
     st.subheader("📈 자치구별 설치 밀도 (1km²당 개수)")
     df_e['밀도'] = df_e['비상소화장치_수'] / (df_e['도시지역 면적'] / 1000000)
-    st.bar_chart(df_e.sort_values('밀도', ascending=False).set_index('자치구')['밀도'], color="#FF4B4B")
+    st.bar_chart(df_e.sort_values('밀도', ascending=False).set_index('자치구')['밀度'], color="#FF4B4B")
 
 with tab3:
     st.subheader("📄 전수 조사 데이터")
