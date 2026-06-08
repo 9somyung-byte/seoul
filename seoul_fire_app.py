@@ -140,7 +140,7 @@ with tab1:
 with tab2:
     st.subheader("📈 자치구별 설치 밀도 (1km²당 개수)")
     df_e['밀도'] = df_e['비상소화장치_수'] / (df_e['도시지역 면적'] / 1000000)
-    st.bar_chart(df_e.sort_values('밀도', ascending=False).set_index('자치구')['밀度'], color="#FF4B4B")
+    st.bar_chart(df_e.sort_values('밀도', ascending=False).set_index('자치구')['밀도'], color="#FF4B4B")
 
 with tab3:
     st.subheader("📄 전수 조사 데이터")
